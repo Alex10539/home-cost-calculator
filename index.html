@@ -335,6 +335,27 @@ input[type="number"]:focus, .dim-field input:focus, .lead-field input:focus { ou
 .footer { border-top: 1px solid var(--border); padding: 30px 0 50px; text-align: center; color: var(--muted); font-size: 0.8rem; }
 .footer strong { color: var(--ink); font-family: var(--head); }
 
+/* ================= PHONE PRICE BAR ================= */
+/* In the one-column layout the price guide sits under all the options, so this keeps it in view. */
+.price-bar { display: none; }
+@media screen and (max-width: 860px) {
+  .price-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; width: 100%;
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--ink); color: #fff; border: 0; border-top: 3px solid var(--red); cursor: pointer;
+    text-align: left; font-family: var(--head); box-shadow: 0 -8px 24px rgba(0,0,0,0.18);
+    transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s;
+  }
+  .price-bar.is-visible { transform: none; visibility: visible; transition: transform .25s ease; }
+  .price-bar-label { display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #d8d3cc; }
+  .price-bar-total { display: block; font-size: 1.15rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .price-bar-more { flex-shrink: 0; font-size: 0.78rem; font-weight: 700; background: var(--red); padding: 8px 12px; border-radius: var(--radius); }
+  #results { scroll-margin-top: 104px; }
+  .is-embed #results { scroll-margin-top: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .price-bar, .price-bar.is-visible { transition: none; } }
+
 /* ================= EMBED MODE ================= */
 .embed-only { display: none; }
 @media screen {
@@ -990,6 +1011,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </footer>
 
 <!-- ===================== PRINT REPORT (hidden until printed) ===================== -->
+<button type="button" class="price-bar" id="price-bar">
+  <span>
+    <span class="price-bar-label">Your price guide</span>
+    <span class="price-bar-total" id="price-bar-total"></span>
+  </span>
+  <span class="price-bar-more">Details ↓</span>
+</button>
+
 <div id="print-report">
   <div class="pr-head">
     <div class="pr-brand">Innova Design Studio</div>
@@ -1549,6 +1578,29 @@ document.getElementById('download-pdf').addEventListener('click', () => { popula
 
 syncConditionals();
 renderResults();
+
+// ---- Phone price bar ----
+// Shows while someone is in the options and the full price guide is still below the screen.
+(function () {
+  const bar = document.getElementById('price-bar');
+  const barTotal = document.getElementById('price-bar-total');
+  const total = document.getElementById('results-total');
+  const results = document.getElementById('results');
+  function update() {
+    const price = total.textContent.trim();
+    barTotal.textContent = price;
+    const formBox = form.getBoundingClientRect();
+    const show = price.includes('$') &&
+      formBox.top < window.innerHeight * 0.75 &&
+      results.getBoundingClientRect().top > window.innerHeight - 60;
+    bar.classList.toggle('is-visible', show);
+  }
+  new MutationObserver(update).observe(total, { childList: true, characterData: true, subtree: true });
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  bar.addEventListener('click', () => results.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  update();
+})();
 </script>
 <script>
 /* Innova tracking. Events go through Google Tag Manager's dataLayer (GA4 is configured inside GTM,

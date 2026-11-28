@@ -9,6 +9,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-P5FMVT69');</script>
 <!-- End Google Tag Manager -->
 <meta charset="UTF-8" />
+<script>
+/* Embed mode (?embed=1): just the calculator, used inside the pre-call page for people who already booked. */
+window.INNOVA_EMBED = new URLSearchParams(location.search).get('embed') === '1';
+if (window.INNOVA_EMBED) document.documentElement.classList.add('is-embed');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Home Cost Calculator | Innova Design Studio</title>
 <style>
@@ -329,6 +334,18 @@ input[type="number"]:focus, .dim-field input:focus, .lead-field input:focus { ou
 /* ---- Footer ---- */
 .footer { border-top: 1px solid var(--border); padding: 30px 0 50px; text-align: center; color: var(--muted); font-size: 0.8rem; }
 .footer strong { color: var(--ink); font-family: var(--head); }
+
+/* ================= EMBED MODE ================= */
+.embed-only { display: none; }
+@media screen {
+  .is-embed body { border-top: none; }
+  .is-embed body > .site-nav, .is-embed body > .hero, .is-embed body > .wrap, .is-embed body > footer,
+  .is-embed body > section:not(#calculator):not(#lead-section) { display: none; }
+  .is-embed #calculator { padding: 24px 0; }
+  .is-embed .results { top: 16px; }
+  .is-embed .page-only { display: none; }
+  .is-embed .embed-only { display: inline; }
+}
 </style>
 </head>
 <body>
@@ -822,13 +839,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 
 <!-- ===================== LEAD CAPTURE ===================== -->
-<section class="section" style="padding-top:0;">
+<section class="section" id="lead-section" style="padding-top:0;">
   <div class="wrap narrow">
     <div class="lead" id="lead">
       <div class="lead-prompt">
         <p class="eyebrow">Your full breakdown</p>
         <h3>See exactly where the money goes.</h3>
-        <p class="sub">Enter your details to unlock your full line-item breakdown. We'll follow up with the next steps for turning this price guide into a plan.</p>
+        <p class="sub">Enter your details to unlock your full line-item breakdown. <span class="page-only">We'll follow up with the next steps for turning this price guide into a plan.</span><span class="embed-only">We'll get a copy of your selections, so we can talk them through on your call.</span></p>
         <form class="lead-form" id="lead-form">
           <div class="lead-field"><input type="text" id="lead-name" name="name" placeholder="Your name" required></div>
           <div class="lead-field"><input type="email" id="lead-email" name="email" placeholder="you@email.com" required></div>
@@ -839,10 +856,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="lead-success">
         <p class="eyebrow">Unlocked</p>
         <h3 id="lead-success-title">You're all set.</h3>
-        <p class="sub">Your full breakdown is showing in the calculator above. Download it as a branded PDF to keep and share — or book your free consult now.</p>
+        <p class="sub">Your full breakdown is showing in the calculator above. Download it as a branded PDF to keep and share<span class="page-only"> — or book your free consult now</span>.</p>
         <div class="lead-success-actions">
           <button type="button" class="btn btn-primary" id="download-pdf">⭳ Download my price guide (PDF)</button>
-          <a class="btn btn-ghost" href="https://innovadesignstudio.ca/#contact-form" target="_blank" rel="noopener">Book a free consult →</a>
+          <a class="btn btn-ghost page-only" href="https://innovadesignstudio.ca/#contact-form" target="_blank" rel="noopener">Book a free consult →</a>
         </div>
         <p class="lead-micro">The PDF opens your print dialog — choose "Save as PDF."</p>
       </div>
@@ -1430,7 +1447,7 @@ function notifyLead(name, email, c) {
   const ceilingTxt = ch === 'other' ? ((parseFloat(ceilingHeightOtherInput.value) || '?') + "'") : (ch ? ch + "'" : '');
 
   const fd = new FormData();
-  fd.append('_subject', `New Home Cost Calculator lead: ${name}`);
+  fd.append('_subject', window.INNOVA_EMBED ? `Pre-call calculator (already booked): ${name}` : `New Home Cost Calculator lead: ${name}`);
   fd.append('_cc', 'admin@innovadesignstudio.ca');
   fd.append('_template', 'table');
   fd.append('_captcha', 'false');
@@ -1599,7 +1616,7 @@ renderResults();
 
   // Secondary conversion: a price range was shown and name + email were submitted
   window.innovaTrackCalculatorComplete = function (c, levels) {
-    if (!c) return;
+    if (!c || window.INNOVA_EMBED) return;
     track('calculator_complete', {
       living_sqft: Number(c.livingSqft) || undefined,
       levels: levels || undefined,
@@ -1609,7 +1626,7 @@ renderResults();
   };
 
   captureAttribution();
-  track('view_calculator', {});
+  if (!window.INNOVA_EMBED) track('view_calculator', {});
 
   // Phone and email taps
   document.addEventListener('click', function (e) {
